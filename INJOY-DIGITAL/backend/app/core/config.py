@@ -14,6 +14,9 @@ class Settings(BaseSettings):
 
     mongodb_url: str
     mongodb_db: str = "injoy"
+    # DNS usado só para achar o Atlas (mongodb+srv://). Deixe vazio no Render.
+    # No computador, se der "The DNS operation timed out", use: 8.8.8.8,1.1.1.1
+    mongodb_dns: str = ""
 
     jwt_secret: str
     # 12 horas: o painel costuma ficar aberto o turno inteiro no caixa/cozinha.
