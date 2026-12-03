@@ -1,15 +1,15 @@
 # Publicação no Render (plano gratuito): API (FastAPI) + cardápio (React) + site "Chamar atendente" (React).
-# Fica na RAIZ do repositório (ao lado de LICENSE); o código está em TABAJARA-DIGITAL/.
+# Fica na RAIZ do repositório (ao lado de LICENSE); o código está em INJOY-DIGITAL/.
 # No Render: New > Blueprint > escolha este repositório. Ele pede só os valores marcados "sync: false".
 # Passo a passo completo no README, seção "Publicar na internet".
 
 services:
   # ---------- API ----------
   - type: web
-    name: tabajara-api
+    name: injoy-api
     runtime: python
     plan: free
-    rootDir: TABAJARA-DIGITAL/backend
+    rootDir: INJOY-DIGITAL/backend
     buildCommand: pip install -r requirements.txt
     # --proxy-headers: o Render fica na frente da API; assim o limite de tentativas vê o IP real do cliente.
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
@@ -22,18 +22,18 @@ services:
       - key: MONGODB_URL # string de conexão do MongoDB Atlas (mongodb+srv://...)
         sync: false
       - key: MONGODB_DB
-        value: tabajara
+        value: injoy
       - key: JWT_SECRET # gerada pelo Render (todos entram de novo, o que é esperado)
         generateValue: true
       - key: CPF_HASH_KEY # cole o MESMO valor do seu backend/.env (senão os clientes do Clube não são encontrados)
         sync: false
-      # Endereços dos sites. Se o Render der outro nome a um site (ex.: tabajara-chamar-x1y2), corrija aqui.
+      # Endereços dos sites. Se o Render der outro nome a um site (ex.: injoy-chamar-x1y2), corrija aqui.
       - key: PUBLIC_SITE_URL # cardápio (vai no QR do cardápio)
-        value: https://tabajara-cardapio.onrender.com
+        value: https://injoy-cardapio.onrender.com
       - key: CALL_SITE_URL # site de chamar atendente (vai no QR de chamar)
-        value: https://tabajara-chamar.onrender.com
+        value: https://injoy-chamar.onrender.com
       - key: CORS_ORIGINS # os DOIS sites que podem usar a API, separados por vírgula
-        value: https://tabajara-cardapio.onrender.com,https://tabajara-chamar.onrender.com
+        value: https://injoy-cardapio.onrender.com,https://injoy-chamar.onrender.com
       # Robô "não durma": acessa /api/health a cada 10 min (o Render desliga após 15 min sem acessos).
       # Usa o endereço da própria API automaticamente. Para desligar: KEEP_ALIVE_URL=off
       - key: KEEP_ALIVE_MINUTES
@@ -41,16 +41,16 @@ services:
 
   # ---------- Site (cardápio + painel) ----------
   - type: web
-    name: tabajara-cardapio
+    name: injoy-cardapio
     runtime: static
-    rootDir: TABAJARA-DIGITAL/frontend
+    rootDir: INJOY-DIGITAL/frontend
     buildCommand: npm install && npm run build
     staticPublishPath: ./dist
     envVars:
       - key: VITE_API_URL # endereço público da API, preenchido pelo Render
         fromService:
           type: web
-          name: tabajara-api
+          name: injoy-api
           envVarKey: RENDER_EXTERNAL_URL
     routes:
       # Aplicativo de página única: /cardapio, /clube, /admin... abrem o index.html
@@ -73,16 +73,16 @@ services:
 
   # ---------- Site "Chamar atendente" (QR de chamar de cada mesa) ----------
   - type: web
-    name: tabajara-chamar
+    name: injoy-chamar
     runtime: static
-    rootDir: TABAJARA-DIGITAL/frontend-chamar
+    rootDir: INJOY-DIGITAL/frontend-chamar
     buildCommand: npm install && npm run build
     staticPublishPath: ./dist
     envVars:
       - key: VITE_API_URL # a MESMA API do cardápio
         fromService:
           type: web
-          name: tabajara-api
+          name: injoy-api
           envVarKey: RENDER_EXTERNAL_URL
     routes:
       - type: rewrite
