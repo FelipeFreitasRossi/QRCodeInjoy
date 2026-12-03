@@ -9,8 +9,10 @@ painel administrativo (Produtos e Categorias). Preços em centavos.
 da Injoy assim que possível (pelo painel; o seed não sobrescreve fotos do painel).
 """
 
-# Foto de capa do cardápio (hambúrgueres artesanais com cheddar e bacon).
-HERO_PHOTO = 15010285
+# Foto de capa do cardápio: hambúrgueres artesanais numa tábua, fundo escuro.
+# Horizontal e em alta resolução (5184 x 3456), para ficar nítida também no computador.
+HERO_PHOTO = 4315148
+HERO_FILE = "site/capa-lanches.webp"  # nome novo = o navegador não mostra a capa antiga guardada
 
 TABLE_COUNT = 12
 

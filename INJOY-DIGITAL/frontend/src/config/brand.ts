@@ -5,11 +5,11 @@ export const brand = {
   name: 'Injoy',
   city: 'São Carlos · SP',
   /**
-   * Foto de capa. A ilustrativa é baixada pelo seed do backend (uploads/site/capa.webp).
+   * Foto de capa. A ilustrativa é baixada pelo seed do backend (uploads/site/capa-lanches.webp; troque só a capa com: python -m scripts.update_hero).
    * Para usar uma foto real, substitua esse arquivo ou aponte para outro caminho.
    * Use null para a capa só com o fundo escuro e o efeito de brasa.
    */
-  heroImage: '/uploads/site/capa.webp' as string | null,
+  heroImage: '/uploads/site/capa-lanches.webp' as string | null,
 
   // ----- Rodapé -----
   /** Ex.: 'Rua Exemplo, 123 · Centro' */

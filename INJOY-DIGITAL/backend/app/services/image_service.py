@@ -11,7 +11,9 @@ Image.MAX_IMAGE_PIXELS = 40_000_000
 WEBP_QUALITY = 80
 
 
-def optimize_to_webp(data: bytes, destination: Path, max_size: tuple[int, int] = MAX_SIZE) -> Path:
+def optimize_to_webp(
+    data: bytes, destination: Path, max_size: tuple[int, int] = MAX_SIZE, quality: int = WEBP_QUALITY
+) -> Path:
     """Corrige a rotação, reduz para no máximo 1200 px e salva em WebP (arquivo leve para celular)."""
     try:
         opened = Image.open(BytesIO(data))
@@ -27,7 +29,7 @@ def optimize_to_webp(data: bytes, destination: Path, max_size: tuple[int, int] =
             image.thumbnail(max_size, Image.Resampling.LANCZOS)
             destination.parent.mkdir(parents=True, exist_ok=True)
             # salvar de novo em WebP descarta metadados (localização GPS etc.) e qualquer conteúdo escondido
-            image.save(destination, "WEBP", quality=WEBP_QUALITY, method=6)
+            image.save(destination, "WEBP", quality=quality, method=6)
     except Image.DecompressionBombError as exc:
         raise OSError("Imagem grande demais.") from exc
     return destination

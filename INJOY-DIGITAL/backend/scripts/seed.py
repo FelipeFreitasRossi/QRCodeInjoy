@@ -18,20 +18,27 @@ from app.services import media_service
 from app.models import Category, DiningTable, Product
 from app.services.image_service import optimize_to_webp
 from app.utils.text import slugify
-from scripts.seed_data import CATEGORIES, CATEGORY_PHOTOS, HERO_PHOTO, TABLE_COUNT
+from scripts.seed_data import CATEGORIES, CATEGORY_PHOTOS, HERO_FILE, HERO_PHOTO, TABLE_COUNT
 
-PEXELS_URL = "https://images.pexels.com/photos/{id}/pexels-photo-{id}.jpeg?auto=compress&cs=tinysrgb&w=1600"
+PEXELS_URL = "https://images.pexels.com/photos/{id}/pexels-photo-{id}.jpeg?auto=compress&cs=tinysrgb&w={width}"
 USER_AGENT = "Mozilla/5.0 (InjoyDigital seed)"
 
 
-def download_photo(photo_id: int, destination: Path, max_size: tuple[int, int] = (1200, 1200)) -> bool:
+def download_photo(
+    photo_id: int,
+    destination: Path,
+    max_size: tuple[int, int] = (1200, 1200),
+    width: int = 1600,
+    replace: bool = False,
+    quality: int = 80,
+) -> bool:
     """Baixa a foto do Pexels e salva otimizada em WebP. Retorna False se falhar."""
-    if destination.exists():
+    if destination.exists() and not replace:
         return True
-    request = urllib.request.Request(PEXELS_URL.format(id=photo_id), headers={"User-Agent": USER_AGENT})
+    request = urllib.request.Request(PEXELS_URL.format(id=photo_id, width=width), headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
-            optimize_to_webp(response.read(), destination, max_size)
+            optimize_to_webp(response.read(), destination, max_size, quality)
         return True
     except Exception as error:  # sem internet, foto removida etc.: segue sem a foto
         print(f"    ! Não foi possível baixar a foto {photo_id}: {error}")
@@ -45,10 +52,13 @@ async def seed_tables() -> None:
             await DiningTable(number=number, slug=slug, qr_token=secrets.token_urlsafe(9)).insert()
 
 
-def seed_hero() -> None:
-    destination = settings.uploads_dir / "site" / "capa.webp"
-    if download_photo(HERO_PHOTO, destination, max_size=(2000, 2000)):
+def seed_hero(replace: bool = False) -> bool:
+    """Capa em alta: baixa com 2400 px de largura (nítida em telas grandes e de celular)."""
+    destination = settings.uploads_dir / HERO_FILE
+    if download_photo(HERO_PHOTO, destination, max_size=(2400, 2400), width=2400, replace=replace, quality=88):
         print("  Foto de capa: ok")
+        return True
+    return False
 
 
 def category_photo(category: Category) -> bool:
